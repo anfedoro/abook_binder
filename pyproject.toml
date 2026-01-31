@@ -1,0 +1,21 @@
+[tool.poetry]
+name = "abook-binder"
+version = "0.1.0"
+description = "Build M4B audiobooks from MP3 folders."
+authors = []
+readme = "README.md"
+packages = [{ include = "abook_binder" }]
+
+[tool.poetry.scripts]
+abook-binder = "abook_binder.cli:main"
+
+[tool.poetry.dependencies]
+python = ">=3.14,<3.15"
+mutagen = "^1.47.0"
+
+[tool.poetry.group.dev.dependencies]
+pytest = "^8.3.3"
+
+[build-system]
+requires = ["poetry-core>=1.9.0"]
+build-backend = "poetry.core.masonry.api"
