@@ -8,6 +8,7 @@ import sys
 
 from . import binder
 from . import core
+from .ffmpeg_pipeline import EncodeSettings
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -30,6 +31,23 @@ def main(argv: list[str] | None = None) -> int:
         default=max(1, os.cpu_count() or 1),
         help="Number of parallel transcodes (default: CPU count)",
     )
+    parser.add_argument(
+        "--bitrate",
+        default="128k",
+        help="AAC audio bitrate (default: 128k)",
+    )
+    parser.add_argument(
+        "--sample-rate",
+        type=int,
+        default=44100,
+        help="Audio sample rate in Hz (default: 44100)",
+    )
+    parser.add_argument(
+        "--channels",
+        type=int,
+        default=2,
+        help="Number of audio channels (default: 2)",
+    )
     args = parser.parse_args(argv)
 
     root = args.root.expanduser().resolve()
@@ -39,6 +57,18 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.gap_seconds < 0:
         print("gap-seconds must be >= 0", file=sys.stderr)
+        return 1
+
+    if not args.bitrate.strip():
+        print("bitrate must not be empty", file=sys.stderr)
+        return 1
+
+    if args.sample_rate <= 0:
+        print("sample-rate must be > 0", file=sys.stderr)
+        return 1
+
+    if args.channels <= 0:
+        print("channels must be > 0", file=sys.stderr)
         return 1
 
     cover_path = None
@@ -62,6 +92,11 @@ def main(argv: list[str] | None = None) -> int:
             cover_path=cover_path,
             gap_seconds=args.gap_seconds,
             workers=args.workers,
+            settings=EncodeSettings(
+                bitrate=args.bitrate,
+                sample_rate=args.sample_rate,
+                channels=args.channels,
+            ),
         )
     except (RuntimeError, ValueError) as exc:
         print(str(exc), file=sys.stderr)
